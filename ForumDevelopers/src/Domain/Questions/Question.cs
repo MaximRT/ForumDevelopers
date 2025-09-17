@@ -2,13 +2,23 @@ namespace Domain.Questions;
 
 public class Question
 {
+    public Question(Guid id, string title, string text, Guid userId, Guid? photoId, IEnumerable<Guid> tags)
+    {
+        Id = id;
+        Title = title;
+        Text = text;
+        UserId = userId;
+        PhotoId = photoId;
+        Tags = tags.ToList();
+    }
+
     public Guid Id { get; set; }
-    
-    public required string Title { get; set; }
 
-    public required string Text { get; set; }
+    public string Title { get; set; }
 
-    public required Guid UserId { get; set; }
+    public string Text { get; set; }
+
+    public Guid UserId { get; set; }
 
     public Guid? PhotoId { get; set; }
 
@@ -16,5 +26,7 @@ public class Question
 
     public Answer? RightAnswer { get; set; }
 
-    public List<Guid> Tags { get; set; } = [];
+    public List<Guid> Tags { get; set; }
+
+    public QuestionStatus Status { get; set; } = QuestionStatus.OPEN;
 }
