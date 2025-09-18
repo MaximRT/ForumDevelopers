@@ -1,7 +1,11 @@
-﻿using Contracts.Questions;
+﻿using Application.Extensions;
+using Application.Questions.Fails;
+using Application.Questions.Fails.Exceptions;
+using Contracts.Questions;
 using Domain.Questions;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
+using Shared;
 
 namespace Application.Questions;
 
@@ -26,14 +30,14 @@ public class QuestionsService : IQuestionsService
         var validationResult = await _validator.ValidateAsync(questionDto, cancellationToken);
         if (!validationResult.IsValid)
         {
-            throw new ValidationException(validationResult.Errors);
+            throw new QuestionValidationException(validationResult.ToErrors());
         }
 
         int openUserQuestionsCount = await _repository.GetOpenUserQuestionsAsync(questionDto.UserId, cancellationToken);
 
         if (openUserQuestionsCount > 3)
         {
-            throw new Exception("Пользователь не может открыть больше трех вопросов");
+            throw new ToManyQuestionsException();
         }
 
         var questionId = Guid.NewGuid();
